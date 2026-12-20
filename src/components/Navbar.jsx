@@ -29,7 +29,7 @@ export default function Navbar({ onShare, onNavigateTab }) {
     <header className="sticky top-0 z-40 glass-nav">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-3">
-          {/* Left: Bright Fresh Logo + 09.07 Pill */}
+          {/* Left: Ethereal Logo + Pastel Blue/Mint 09.07 Pill */}
           <a
             href="#top"
             onClick={(e) => {
@@ -38,14 +38,14 @@ export default function Navbar({ onShare, onNavigateTab }) {
             }}
             className="flex items-center gap-2 group transition-all duration-300 active:scale-95"
           >
-            <span className="text-base sm:text-lg font-bold tracking-tight text-[#0F2922] group-hover:text-emerald-600 transition-colors">
+            <span className="text-base sm:text-lg font-bold tracking-tight text-slate-50 group-hover:text-emerald-200 transition-colors">
               JIWOO DAY{' '}
-              <span className="inline-block group-hover:rotate-12 transition-transform">
-                🌿
+              <span className="inline-block text-emerald-200 drop-shadow-[0_0_8px_rgba(167,243,208,0.8)] group-hover:rotate-45 transition-transform duration-300">
+                ✦
               </span>
             </span>
-            <span className="inline-flex items-center rounded-full bg-gradient-to-r from-emerald-100 via-sky-100 to-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200/80 shadow-xs">
-              09.07 ✦
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-300/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-200 border border-emerald-200/35 shadow-[0_0_12px_rgba(110,231,183,0.22)]">
+              🌿 09.07
             </span>
           </a>
 
@@ -56,21 +56,21 @@ export default function Navbar({ onShare, onNavigateTab }) {
                 key={item.label}
                 href={item.href}
                 onClick={(e) => handleLinkClick(e, item)}
-                className="rounded-full px-3.5 py-2 text-sm font-medium text-[#475E57] hover:bg-emerald-50 hover:text-emerald-700 transition-all duration-300 active:scale-95"
+                className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-300 hover:bg-emerald-200/10 hover:text-emerald-200 transition-all duration-300 active:scale-95"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          {/* Right: Share Button + Mobile Menu Toggle */}
+          {/* Right: Glowing Outline Share Button + Mobile Menu Toggle */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onShare}
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-50 to-sky-50 hover:from-emerald-100 hover:to-sky-100 border border-emerald-200/90 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 shadow-xs transition-all duration-300 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-300/10 hover:bg-sky-300/20 border border-sky-200/40 px-3.5 py-2 text-xs sm:text-sm font-medium text-sky-100 shadow-[0_0_18px_-4px_rgba(147,197,253,0.45)] transition-all duration-300 active:scale-95 cursor-pointer"
             >
-              <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-500" />
+              <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-200" />
               <span>แชร์ลิงก์</span>
             </button>
 
@@ -78,23 +78,22 @@ export default function Navbar({ onShare, onNavigateTab }) {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="เปิดเมนูนำทาง"
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full bg-white border border-emerald-200/80 text-[#0F2922] hover:bg-emerald-50 transition-all duration-300 active:scale-95 cursor-pointer"
+              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/70 border border-emerald-200/25 text-slate-200 hover:bg-emerald-200/15 transition-all duration-300 active:scale-95 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown Nav */}
         {mobileMenuOpen && (
-          <div className="lg:hidden pb-4 pt-1 border-t border-emerald-100 animate-modal-in">
+          <div className="lg:hidden pb-4 pt-1 border-t border-emerald-200/15 animate-modal-in">
             <nav className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
                   onClick={(e) => handleLinkClick(e, item)}
-                  className="rounded-2xl px-4 py-2.5 text-sm font-medium text-[#0F2922] hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                  className="rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-emerald-200/10 hover:text-emerald-200 transition-colors"
                 >
                   {item.label}
                 </a>

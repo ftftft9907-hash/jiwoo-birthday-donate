@@ -15,6 +15,15 @@ import {
   TARGET_GOAL,
 } from './data/mockData';
 
+const AMBIENT_FIREFLIES = [
+  { top: '10%', left: '5%', size: 'h-2.5 w-2.5', color: 'bg-emerald-200', delay: '0s' },
+  { top: '24%', right: '5%', size: 'h-2.5 w-2.5', color: 'bg-sky-200', delay: '1.1s' },
+  { top: '42%', left: '3%', size: 'h-2 w-2', color: 'bg-amber-100', delay: '2.0s' },
+  { top: '58%', right: '4%', size: 'h-2.5 w-2.5', color: 'bg-emerald-300', delay: '0.6s' },
+  { top: '74%', left: '7%', size: 'h-2 w-2', color: 'bg-teal-200', delay: '1.7s' },
+  { top: '86%', right: '8%', size: 'h-2 w-2', color: 'bg-sky-200', delay: '2.4s' },
+];
+
 export default function App() {
   const [totalRaised, setTotalRaised] = useState(INITIAL_RAISED);
   const [donorCount, setDonorCount] = useState(INITIAL_DONOR_COUNT);
@@ -80,7 +89,7 @@ export default function App() {
   const handleSelectTierAmount = (tierAmount) => {
     setAmount(String(tierAmount));
     scrollToDonateForm();
-    showToast(`เลือกยอดโดเนท ${tierAmount.toLocaleString('th-TH')} ฿ แล้ว 🌿`);
+    showToast(`เลือกยอดโดเนท ${tierAmount.toLocaleString('th-TH')} ฿ แล้ว ✦`);
   };
 
   const handleToggleLike = (wishId) => {
@@ -136,7 +145,7 @@ export default function App() {
               name: record.name,
               amount: record.amount,
               badge: 'star',
-              note: 'ผู้สนับสนุนล่าสุด 🌿',
+              note: 'ผู้สนับสนุนล่าสุด ✦',
             },
           ];
         }
@@ -164,6 +173,43 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col relative">
+      {/* Ambient Nocturnal Forest Fireflies & Lush Botanical Fern/Grass Edge Framing */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {AMBIENT_FIREFLIES.map((dot, idx) => (
+          <span
+            key={idx}
+            style={{
+              top: dot.top,
+              left: dot.left,
+              right: dot.right,
+              animationDelay: dot.delay,
+            }}
+            className={`absolute rounded-full ${dot.size} ${dot.color} opacity-55 blur-[1px] shadow-[0_0_16px_rgba(167,243,208,0.8)] animate-firefly`}
+          />
+        ))}
+        {/* Lush Midnight Forest Grass & Fern Silhouettes at Bottom Viewport Edges */}
+        <svg
+          viewBox="0 0 320 160"
+          fill="none"
+          className="hidden sm:block fixed bottom-0 left-0 w-72 h-36 opacity-70"
+        >
+          <path d="M0 160 Q32 62 76 16 Q52 84 44 160 Z" fill="#041F19" />
+          <path d="M22 160 Q72 68 134 38 Q92 98 78 160 Z" fill="#062B22" />
+          <path d="M74 160 Q130 88 206 66 Q152 114 134 160 Z" fill="#07352A" />
+          <path d="M138 160 Q198 110 278 102 Q220 132 198 160 Z" fill="#05231C" />
+        </svg>
+        <svg
+          viewBox="0 0 320 160"
+          fill="none"
+          className="hidden sm:block fixed bottom-0 right-0 w-72 h-36 -scale-x-100 opacity-70"
+        >
+          <path d="M0 160 Q32 62 76 16 Q52 84 44 160 Z" fill="#041F19" />
+          <path d="M22 160 Q72 68 134 38 Q92 98 78 160 Z" fill="#062B22" />
+          <path d="M74 160 Q130 88 206 66 Q152 114 134 160 Z" fill="#07352A" />
+          <path d="M138 160 Q198 110 278 102 Q220 132 198 160 Z" fill="#05231C" />
+        </svg>
+      </div>
+
       <Navbar
         onShare={handleShare}
         onNavigateTab={(tab) => setActiveInfoTab(tab)}
@@ -214,7 +260,7 @@ export default function App() {
           recentLogs={recentLogs}
           onSelectTierAmount={handleSelectTierAmount}
           onOpenSheet={() =>
-            showToast('กำลังเปิด Google Sheet บัญชีรายรับ-รายจ่ายสาธารณะ 📊🌿')
+            showToast('กำลังเปิด Google Sheet บัญชีรายรับ-รายจ่ายสาธารณะ 📊🩵')
           }
         />
       </main>
@@ -237,7 +283,6 @@ export default function App() {
         onNotify={showToast}
       />
 
-      {/* Mobile Sticky Bottom Bar */}
       <div
         className={`md:hidden fixed bottom-3 inset-x-3 z-30 transition-all duration-300 ${
           showMobileBar && !isPaymentModalOpen
@@ -245,35 +290,34 @@ export default function App() {
             : 'translate-y-24 opacity-0 pointer-events-none'
         }`}
       >
-        <div className="glass-card rounded-2xl p-2.5 pl-4 flex items-center justify-between gap-3 border-emerald-200 shadow-[0_12px_30px_-8px_rgba(16,185,129,0.32)]">
+        <div className="glass-card rounded-2xl p-2.5 pl-4 flex items-center justify-between gap-3 border-emerald-200/35 shadow-[0_0_28px_-6px_rgba(110,231,183,0.45)]">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold text-[#5A726A]">
+            <p className="text-[10px] font-semibold text-slate-300">
               ยอดสะสม {progressPct}%
             </p>
-            <p className="text-sm font-bold tabular-nums text-emerald-600 truncate">
+            <p className="text-sm font-bold tabular-nums text-holo truncate">
               {totalRaised.toLocaleString('th-TH')} ฿
             </p>
           </div>
           <button
             type="button"
             onClick={scrollToDonateForm}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-400 px-4 py-2.5 text-xs font-bold text-white shadow-sm active:scale-95 transition-transform cursor-pointer shrink-0 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-200 via-sky-200 to-purple-100 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-[0_0_16px_-4px_rgba(167,243,208,0.65)] active:scale-95 transition-transform cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <span>ร่วมโดเนทวันเกิดจีอู 🌿</span>
+            <span>ร่วมโดเนทวันเกิดจีอู ✦</span>
             <ArrowUp className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Floating Toast Notification */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
           className="fixed bottom-20 md:bottom-6 left-1/2 z-[70] animate-toast-pop"
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#0F2922]/95 backdrop-blur-md px-4 py-2.5 text-xs sm:text-sm font-medium text-white shadow-xl border border-emerald-300/25 whitespace-nowrap">
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#061D19]/95 backdrop-blur-xl px-4 py-2.5 text-xs sm:text-sm font-medium text-emerald-100 shadow-[0_0_24px_-6px_rgba(110,231,183,0.55)] border border-emerald-200/35 whitespace-nowrap">
+            <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
             <span>{toastMessage}</span>
           </div>
         </div>
