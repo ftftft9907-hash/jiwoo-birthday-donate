@@ -129,15 +129,19 @@ export default function InfoSections({
   activeTab,
   onTabChange,
   totalRaised,
+  totalSpent = TOTAL_SPENT,
   recentLogs,
+  sheetAuditLogs,
   onSelectTierAmount,
   onOpenSheet,
 }) {
   const [openFaqId, setOpenFaqId] = useState(FAQ_ITEMS[0].id);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
-  const netBalance = totalRaised - TOTAL_SPENT;
-  const allLogs = [...recentLogs, ...AUDIT_LOGS];
+  const netBalance = totalRaised - totalSpent;
+  const allLogs = sheetAuditLogs
+    ? [...recentLogs, ...sheetAuditLogs]
+    : [...recentLogs, ...AUDIT_LOGS];
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-14 sm:space-y-16 pt-12 sm:pt-16 pb-16">
@@ -425,7 +429,7 @@ export default function InfoSections({
                 <div>
                   <p className="text-xs font-medium text-slate-400">ยอดใช้จ่ายแล้ว</p>
                   <p className="text-2xl font-bold tabular-nums text-rose-300 mt-0.5">
-                    {TOTAL_SPENT.toLocaleString('th-TH')} ฿
+                    {totalSpent.toLocaleString('th-TH')} ฿
                   </p>
                 </div>
               </div>

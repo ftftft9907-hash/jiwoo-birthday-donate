@@ -14,6 +14,8 @@ import {
   ExternalLink,
   Copy,
 } from 'lucide-react';
+import { PROJECT_META, isSheetConnected } from '../config/sheetConfig';
+import { submitDonationToSheet } from '../services/sheetApi';
 
 function buildMockQrMatrix(seedStr) {
   const size = 25;
@@ -373,7 +375,7 @@ export default function PaymentModal({
 
     ctx.fillStyle = '#0F172A';
     ctx.font = 'bold 24px sans-serif';
-    ctx.fillText('ชื่อบัญชี: [ชื่อบัญชีโปรเจกต์]', 360, 745);
+    ctx.fillText(`ชื่อบัญชี: ${PROJECT_META.accountName}`, 360, 745);
 
     ctx.fillStyle = '#64748B';
     ctx.font = '18px sans-serif';
@@ -408,28 +410,77 @@ export default function PaymentModal({
     setSlipPreview(createDemoSlipDataUrl(amount));
   };
 
-  const handleVerifySlip = () => {
+  const handleVerifySlip = async () => {
     if (!slipPreview) return;
     setVerifyError('');
     setIsVerifying(true);
 
-    setTimeout(() => {
-      setIsVerifying(false);
-
-      if (simulateError) {
+    // Demo error simulation toggle
+    if (simulateError) {
+      setTimeout(() => {
+        setIsVerifying(false);
         setVerifyError(
           'ไม่สามารถอ่าน QR บนสลิปหรือยอดโอนไม่ตรงกับที่ระบุ กรุณาอัปโหลดภาพสลิปตัวเต็มที่ชัดเจน หรือติดต่อแอดมินเพื่อตรวจสอบให้นะคะ'
         );
-        return;
+      }, 1500);
+      return;
+    }
+
+    const displayName = donationDraft.isAnonymous
+      ? 'Anonymous S2U'
+      : donationDraft.donorName?.trim() || 'S2U ผู้ใจดี';
+
+    const wishText =
+      donationDraft.wishMessage?.trim() ||
+      'สุขสันต์วันเกิดนะน้องจีอู ✦🌿🩵 ขอให้เปล่งประกายเหมือนแสงดาวในสวนป่าแสนฝันตลอดไปนะคะ!';
+
+    // 1. Live Google Sheet Mode
+    if (isSheetConnected()) {
+      try {
+        const res = await submitDonationToSheet({
+          amount,
+          donorName: displayName,
+          isAnonymous: donationDraft.isAnonymous,
+          hideAmount: donationDraft.hideAmount,
+          wishMessage: wishText,
+          paymentMethod,
+          slipBase64: slipPreview,
+        });
+
+        const record = {
+          id: res.serial || `wish-${Date.now()}`,
+          serial: res.serial || `#S2U-${String(donorNumber).padStart(4, '0')}`,
+          name: res.name || displayName,
+          amount: Number(res.amount) || amount,
+          hideAmount: donationDraft.hideAmount,
+          message: res.message || wishText,
+          dateLabel:
+            res.dateLabel ||
+            new Date().toLocaleDateString('th-TH-u-ca-gregory', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            }),
+          status: res.status || 'ยืนยันแล้ว',
+          syncedToSheet: true,
+        };
+
+        setIsVerifying(false);
+        setCompletedRecord(record);
+        setStep(3);
+        onDonationSuccess(record);
+      } catch (err) {
+        setIsVerifying(false);
+        setVerifyError(
+          `ส่งข้อมูลไปยัง Google Sheet ไม่สำเร็จ (${err.message}) กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมินนะคะ`
+        );
       }
+      return;
+    }
 
-      const displayName = donationDraft.isAnonymous
-        ? 'Anonymous S2U'
-        : donationDraft.donorName?.trim() || 'S2U ผู้ใจดี';
-
-      const wishText =
-        donationDraft.wishMessage?.trim() ||
-        'สุขสันต์วันเกิดนะน้องจีอู ✦🌿🩵 ขอให้เปล่งประกายเหมือนแสงดาวในสวนป่าแสนฝันตลอดไปนะคะ!';
+    // 2. Local Demo Mode (when GOOGLE_SCRIPT_URL is not yet configured)
+    setTimeout(() => {
+      setIsVerifying(false);
 
       const todayThai = new Date().toLocaleDateString('th-TH-u-ca-gregory', {
         day: 'numeric',
@@ -445,6 +496,8 @@ export default function PaymentModal({
         hideAmount: donationDraft.hideAmount,
         message: wishText,
         dateLabel: todayThai,
+        status: 'ยืนยันแล้ว',
+        syncedToSheet: false,
       };
 
       setCompletedRecord(record);
@@ -748,20 +801,20 @@ export default function PaymentModal({
 
                   <div className="mt-3.5 text-center space-y-1">
                     <p className="text-sm font-bold text-slate-900">
-                      ชื่อบัญชี: [ชื่อบัญชีโปรเจกต์]
+                      ชื่อบัญชี: {PROJECT_META.accountName}
                     </p>
                     <button
                       type="button"
                       onClick={() => {
-                        navigator.clipboard?.writeText('080-090-7206');
+                        navigator.clipboard?.writeText(PROJECT_META.promptPayNumber);
                         onNotify?.('คัดลอกหมายเลขพร้อมเพย์แล้ว 🩵');
                       }}
                       className="inline-flex items-center gap-1 rounded-full bg-slate-100 hover:bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 hover:text-emerald-800 transition-colors cursor-pointer"
                     >
                       <span>
                         {paymentMethod === 'promptpay'
-                          ? 'พร้อมเพย์: 080-090-7206'
-                          : 'TrueMoney: 080-090-7206'}
+                          ? `พร้อมเพย์: ${PROJECT_META.promptPayNumber}`
+                          : `TrueMoney: ${PROJECT_META.promptPayNumber}`}
                       </span>
                       <Copy className="h-3 w-3" />
                     </button>
@@ -801,7 +854,9 @@ export default function PaymentModal({
                   </div>
                   <div>
                     <p className="text-base font-bold text-slate-50">
-                      กำลังตรวจสอบสลิปอัตโนมัติ...
+                      {isSheetConnected()
+                        ? 'กำลังบันทึกข้อมูลและสลิปเข้า Google Sheet...'
+                        : 'กำลังตรวจสอบสลิปอัตโนมัติ...'}
                     </p>
                     <p className="text-xs text-slate-300 mt-1">
                       รอสักครู่นะคะ ระบบกำลังยืนยันยอด {formattedAmount} ฿ ✦
@@ -947,8 +1002,12 @@ export default function PaymentModal({
             <div className="p-5 sm:p-6 space-y-5">
               <div className="text-center">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-300/15 border border-emerald-200/35 px-3 py-1 text-xs font-semibold text-emerald-200">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  อัปเดตยอดโดเนทและขึ้น Starlit Wish Wall เรียบร้อยแล้ว!
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  {completedRecord.status === 'รอตรวจสอบ'
+                    ? 'ส่งสลิปเข้า Google Sheet แล้ว! รอแอดมินอนุมัติเพื่อแสดงยอดบนหน้าเว็บ 🌿'
+                    : completedRecord.syncedToSheet
+                    ? 'บันทึกลง Google Sheet และอัปเดตยอดบนหน้าเว็บเรียบร้อยแล้ว! ✦'
+                    : 'อัปเดตยอดโดเนทและขึ้น Starlit Wish Wall เรียบร้อยแล้ว!'}
                 </span>
               </div>
 

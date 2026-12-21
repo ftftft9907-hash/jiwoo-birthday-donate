@@ -13,7 +13,13 @@ import {
   INITIAL_RAISED,
   INITIAL_WISHES,
   TARGET_GOAL,
+  TOTAL_SPENT,
 } from './data/mockData';
+import {
+  GOOGLE_SHEET_PUBLIC_URL,
+  isSheetConnected,
+} from './config/sheetConfig';
+import { fetchSheetData, sendLikeToSheet } from './services/sheetApi';
 
 const AMBIENT_FIREFLIES = [
   { top: '10%', left: '5%', size: 'h-2.5 w-2.5', color: 'bg-emerald-200', delay: '0s' },
@@ -26,10 +32,15 @@ const AMBIENT_FIREFLIES = [
 
 export default function App() {
   const [totalRaised, setTotalRaised] = useState(INITIAL_RAISED);
+  const [totalSpent, setTotalSpent] = useState(TOTAL_SPENT);
   const [donorCount, setDonorCount] = useState(INITIAL_DONOR_COUNT);
   const [leaderboard, setLeaderboard] = useState(INITIAL_LEADERBOARD);
   const [wishes, setWishes] = useState(INITIAL_WISHES);
   const [recentLogs, setRecentLogs] = useState([]);
+  const [sheetAuditLogs, setSheetAuditLogs] = useState(null);
+  const [isSyncingSheet, setIsSyncingSheet] = useState(false);
+
+  const sheetConnected = isSheetConnected();
 
   const [amount, setAmount] = useState('206');
   const [donorName, setDonorName] = useState('');
@@ -53,6 +64,39 @@ export default function App() {
       setToastMessage('');
     }, 3200);
   };
+
+  // Load live data from Google Sheet when GOOGLE_SCRIPT_URL is configured
+  const syncFromGoogleSheet = async (silent = true) => {
+    if (!sheetConnected) return;
+    setIsSyncingSheet(true);
+    try {
+      const data = await fetchSheetData();
+      if (data) {
+        setTotalRaised(Number(data.totalRaised) || 0);
+        setTotalSpent(Number(data.totalSpent) || 0);
+        setDonorCount(Number(data.donorCount) || 0);
+        setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
+        setWishes(Array.isArray(data.wishes) ? data.wishes : []);
+        setSheetAuditLogs(Array.isArray(data.auditLogs) ? data.auditLogs : []);
+        setRecentLogs([]);
+        if (!silent) {
+          showToast('ซิงค์ยอดล่าสุดจาก Google Sheet แล้ว ✦🌿');
+        }
+      }
+    } catch (err) {
+      if (!silent) {
+        showToast(err.message || 'ซิงค์ Google Sheet ไม่สำเร็จ');
+      }
+    } finally {
+      setIsSyncingSheet(false);
+    }
+  };
+
+  useEffect(() => {
+    if (sheetConnected) {
+      syncFromGoogleSheet(true);
+    }
+  }, [sheetConnected]);
 
   useEffect(() => {
     const checkScroll = () => {
@@ -97,6 +141,7 @@ export default function App() {
       prev.map((w) => {
         if (w.id !== wishId) return w;
         const nextLiked = !w.liked;
+        sendLikeToSheet(wishId, nextLiked ? 1 : -1);
         return {
           ...w,
           liked: nextLiked,
@@ -107,11 +152,18 @@ export default function App() {
   };
 
   const handleDonationSuccess = (record) => {
+    // If Google Sheet uses manual admin approval (AUTO_APPROVE: false), don't inflate live public numbers yet
+    if (record.status === 'รอตรวจสอบ') {
+      setWishMessage('');
+      showToast('ส่งสลิปเข้า Google Sheet แล้ว รอแอดมินอนุมัติยอดนะคะ 🌿');
+      return;
+    }
+
     setTotalRaised((prev) => prev + record.amount);
     setDonorCount((prev) => prev + 1);
 
     const newWish = {
-      id: record.id,
+      id: record.serial || record.id,
       name: record.name,
       amount: record.amount,
       hideAmount: record.hideAmount,
@@ -169,6 +221,14 @@ export default function App() {
     setWishMessage('');
   };
 
+  const handleOpenGoogleSheet = () => {
+    if (GOOGLE_SHEET_PUBLIC_URL && GOOGLE_SHEET_PUBLIC_URL.trim().startsWith('http')) {
+      window.open(GOOGLE_SHEET_PUBLIC_URL.trim(), '_blank', 'noopener,noreferrer');
+      return;
+    }
+    showToast('ยังไม่ได้ใส่ลิงก์ Google Sheet สาธารณะใน src/config/sheetConfig.js 📊');
+  };
+
   const progressPct = Math.min(100, (totalRaised / TARGET_GOAL) * 100).toFixed(1);
 
   return (
@@ -219,6 +279,9 @@ export default function App() {
         <HeroSection
           totalRaised={totalRaised}
           donorCount={donorCount}
+          sheetConnected={sheetConnected}
+          isSyncingSheet={isSyncingSheet}
+          onRefreshSheet={() => syncFromGoogleSheet(false)}
           onNotify={showToast}
         />
 
@@ -257,11 +320,11 @@ export default function App() {
           activeTab={activeInfoTab}
           onTabChange={setActiveInfoTab}
           totalRaised={totalRaised}
+          totalSpent={totalSpent}
           recentLogs={recentLogs}
+          sheetAuditLogs={sheetAuditLogs}
           onSelectTierAmount={handleSelectTierAmount}
-          onOpenSheet={() =>
-            showToast('กำลังเปิด Google Sheet บัญชีรายรับ-รายจ่ายสาธารณะ 📊🩵')
-          }
+          onOpenSheet={handleOpenGoogleSheet}
         />
       </main>
 

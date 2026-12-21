@@ -8,8 +8,10 @@ import {
   CheckCircle2,
   Clock,
   Heart,
+  RefreshCw,
 } from 'lucide-react';
 import { BIRTHDAY_TARGET_ISO, MILESTONES, TARGET_GOAL } from '../data/mockData';
+import { PROJECT_META } from '../config/sheetConfig';
 
 function getTimeLeft() {
   const target = new Date(BIRTHDAY_TARGET_ISO).getTime();
@@ -72,7 +74,14 @@ function LushNocturnalFerns({ className }) {
   );
 }
 
-export default function HeroSection({ totalRaised, donorCount, onNotify }) {
+export default function HeroSection({
+  totalRaised,
+  donorCount,
+  sheetConnected,
+  isSyncingSheet,
+  onRefreshSheet,
+  onNotify,
+}) {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
   const [selectedMilestoneId, setSelectedMilestoneId] = useState('charity');
   const [coverImage, setCoverImage] = useState(null);
@@ -274,7 +283,7 @@ export default function HeroSection({ totalRaised, donorCount, onNotify }) {
                 <div className="pt-1 sm:pb-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-300/12 border border-emerald-200/30 px-2.5 py-0.5 text-xs font-medium text-emerald-100">
-                      <span>จัดทำโดย @[ชื่อบ้านโปรเจกต์]</span>
+                      <span>จัดทำโดย {PROJECT_META.organizerHandle}</span>
                       <BadgeCheck className="h-3.5 w-3.5 text-sky-300 drop-shadow-[0_0_6px_rgba(147,197,253,0.85)]" />
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-200/15 via-sky-200/15 to-amber-100/15 border border-emerald-200/30 px-2.5 py-0.5 text-[11px] font-medium text-amber-100">
@@ -320,9 +329,26 @@ export default function HeroSection({ totalRaised, donorCount, onNotify }) {
         <div className="glass-card rounded-3xl p-5 sm:p-7">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-300 mb-1">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-300 mb-1 flex-wrap">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6EE7B7] animate-pulse" />
-                <span>ยอดสมทบทุนปัจจุบัน (อัปเดตแบบเรียลไทม์)</span>
+                <span>
+                  {sheetConnected
+                    ? 'ยอดสมทบทุนปัจจุบัน (ซิงค์อัตโนมัติจาก Google Sheet)'
+                    : 'ยอดสมทบทุนปัจจุบัน (อัปเดตแบบเรียลไทม์)'}
+                </span>
+                {sheetConnected && onRefreshSheet && (
+                  <button
+                    type="button"
+                    onClick={onRefreshSheet}
+                    disabled={isSyncingSheet}
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-300/12 hover:bg-emerald-300/20 border border-emerald-200/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw
+                      className={`h-2.5 w-2.5 ${isSyncingSheet ? 'animate-spin' : ''}`}
+                    />
+                    <span>{isSyncingSheet ? 'กำลังซิงค์...' : 'รีเฟรชยอด'}</span>
+                  </button>
+                )}
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                 <span className="text-3xl sm:text-4xl font-bold tabular-nums tracking-tight text-holo drop-shadow-[0_0_16px_rgba(110,231,183,0.3)]">
